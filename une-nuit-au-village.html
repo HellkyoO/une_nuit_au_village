@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Une nuit au village</title>
+<meta name="claude:search" content="Jeu de loup-garou en une seule nuit, inspiré des Loups-garous de Thiercelieux et de One Night Ultimate Werewolf, jouable à partir de 3 joueurs et pensé pour 4, avec une ambiance sonore nocturne générée en direct. Chaque joueur rejoint une partie avec un code sur son téléphone, sans compte, grâce à une connexion directe entre appareils, reçoit une carte secrète, joue son rôle la nuit, débat puis vote. Ambiance nocturne bleu nuit et or, avec un mode où l'on se passe un seul téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a18;--bg2:#15112a;--card:#1e1838;--line:#332b57;--ink:#efeaff;--mute:#a9a1cc;--gold:#f2c14e;--red:#ef5a5f;--blue:#86afff;--tan:#d09a68}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0 0 .4em;font-weight:800}
+h3{font-size:19px}
+button{-webkit-tap-highlight-color:transparent}
+input:focus-visible,button:focus-visible,[data-a]:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 56px}
+.hero{margin:-12px -16px 0;position:relative}
+.hero svg{display:block;width:100%;height:auto}
+.ttl{text-align:center;margin:-6px 0 8px}
+.ttl h1{font-size:clamp(32px,9vw,46px);color:var(--gold);margin:0}
+.ttl p{margin:6px 0 0;color:var(--mute)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+label{display:block;font-weight:700;margin-bottom:6px;color:var(--mute)}
+input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;min-height:48px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#1b1305;font:800 17px/1.2 "Nunito Sans",sans-serif;padding:14px;margin:10px 0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{min-height:44px;font-size:15px;padding:10px}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;align-items:stretch}.row>*{flex:1;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Nunito Sans",sans-serif;cursor:pointer}
+.chip.on{background:var(--gold);color:#1b1305;border-color:var(--gold)}
+.chips.big .chip{flex:1 1 40%;min-height:58px;border-radius:14px;font-size:17px}
+.hint{color:var(--mute);font-size:14px}.c{text-align:center}
+.warn{background:#2a1520;border:1px solid #5a2333;border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0}
+.ico{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.ico .f{fill:currentColor;stroke:none}
+.t-loup{--tc:var(--red)}.t-village{--tc:var(--blue)}.t-solo{--tc:var(--tan)}
+.bar0{display:flex;gap:12px;align-items:center;justify-content:space-between;color:var(--mute);font-size:14px;border-bottom:1px solid var(--line)}
+.bar0 b{color:var(--gold);letter-spacing:.08em}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;min-height:44px;cursor:pointer;padding:0 4px}
+.step{color:var(--mute);font-weight:700;font-size:14px;text-align:center;margin-top:12px}
+.rc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;width:100%;min-height:300px;justify-content:center;border-radius:22px;padding:24px;margin:12px 0;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.rc.back{background:repeating-linear-gradient(45deg,#1a1535 0 12px,#211a45 12px 24px);border-color:var(--gold)}
+.rc.back .big{color:var(--gold)}.rc.back b{font-size:19px}.rc.back small{color:var(--mute)}
+.rc.open{border-color:var(--tc);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 24%,var(--card)),var(--card) 70%)}
+.rc .big{width:96px;height:96px;color:var(--tc);stroke-width:2}
+.rc h2{font-size:34px;margin:0}.tm{color:var(--tc);font-weight:800;font-size:14px}
+.rc p{margin:4px auto 0;max-width:34ch}
+.rc small.f{color:var(--mute);font-size:13px}
+.hand{text-align:center;padding:36px 4px}.hand p{margin:18px 0 0;font-size:18px}
+.hand b{display:block;font:800 clamp(36px,11vw,52px)/1.1 Cinzel,serif;color:var(--gold);margin:6px 0 26px;overflow-wrap:anywhere}
+.hand small{color:var(--mute)}
+.code{text-align:center;margin:18px 0}.code b{display:block;font:800 60px/1 Cinzel,serif;letter-spacing:.14em;color:var(--gold);margin:6px 0}.code small{color:var(--mute)}
+.pl{list-style:none;padding:0;margin:0}.pl li{padding:10px 0;border-top:1px solid var(--line);font-weight:700}.pl em{color:var(--gold);font-style:normal;font-size:13px;margin-left:6px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.okc{color:#7be0a6;font-weight:800}.bad{color:var(--red);font-weight:800}
+.rr{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rr>.ico{color:var(--tc)}.rr>div:nth-child(2){flex:1}.rr small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.st{display:flex;align-items:center;gap:4px}.st button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 20px sans-serif;cursor:pointer}.st button:disabled{opacity:.3}.st span{width:18px;text-align:center;font-weight:800}
+.timer{text-align:center;margin:12px 0 4px}#tm{font:800 68px/1 Cinzel,serif;color:var(--gold)}
+.timer .bar{height:8px;background:var(--card);border-radius:9px;overflow:hidden;margin-top:14px}.timer i{display:block;height:100%;background:var(--gold);width:100%;transition:width .5s linear}
+.big{font-size:20px;font-weight:700;line-height:1.4;margin:6px 0}
+.wt{text-align:center;padding:52px 8px}.wt p{color:var(--mute)}
+.moon{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;box-shadow:inset -18px -6px 0 #f6dc8f;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(10deg)}to{transform:rotate(-25deg)}}
+.res h2{font-size:clamp(28px,8vw,36px);color:var(--gold);text-align:center;margin:18px 0 6px}
+.res .sub{text-align:center;margin:0 0 4px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.pr>div:first-child{grid-column:1;grid-row:1}.pr small{display:block;color:var(--mute);font-size:13px}.pr.dead b{text-decoration:line-through;color:var(--red)}
+.ch{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute)}
+.mini{display:inline-flex;gap:6px;align-items:center;padding:4px 10px 4px 6px;border-radius:999px;background:var(--card);border:1px solid var(--tc);font-size:14px;font-weight:700;color:var(--ink)}.mini .ico{width:20px;height:20px;color:var(--tc)}
+.wb{font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;align-self:start;grid-row:1;grid-column:2}.wb.w{background:#1f4d36;color:#a8f0c6}.wb.l{background:#3a1d26;color:#f0a8b4}
+.log{padding-left:18px;color:var(--mute);font-size:14px;margin:0}.log li{margin:5px 0}
+.sc{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-weight:700}.sc span:last-child{color:var(--gold)}
+details summary{cursor:pointer;font-weight:800;min-height:28px}
+.rules ol{padding-left:20px;margin:10px 0}.rules li{margin:6px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2350;color:var(--ink);border:1px solid var(--gold);padding:12px 16px;border-radius:12px;width:max-content;max-width:90vw;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.on{opacity:1}
+</style>
+<main class="wrap" id="app">
+<p class="hint c">Chargement…</p>
+</main>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const rid=()=>Math.random().toString(36).slice(2,10);
+let pid=LS.get('lg_pid');if(!pid){pid=rid();LS.set('lg_pid',pid)}
+
+/* ---------- Rôles ---------- */
+const R={
+ loup:{n:'Loup-garou',t:'loup',d:'La nuit, tu découvres l’autre loup. Seul loup parmi les joueurs ? Tu peux regarder une carte du centre. Le jour, évite de te faire éliminer.'},
+ voyante:{n:'Voyante',t:'village',d:'Regarde la carte d’un joueur, ou deux cartes du centre.'},
+ voleur:{n:'Voleur',t:'village',d:'Échange ta carte avec celle d’un joueur, puis découvre ta nouvelle identité : tu joues désormais pour ce camp.'},
+ noiseuse:{n:'Noiseuse',t:'village',d:'Échange les cartes de deux autres joueurs, sans les regarder.'},
+ ivrogne:{n:'Ivrogne',t:'village',d:'Échange ta carte avec une carte du centre, sans la regarder. Tu ne sais plus qui tu es.'},
+ insomniaque:{n:'Insomniaque',t:'village',d:'Au petit matin, tu regardes ta carte pour savoir si quelqu’un te l’a échangée.'},
+ chasseur:{n:'Chasseur',t:'village',d:'Si tu es éliminé, la personne pour qui tu as voté meurt avec toi.'},
+ tanneur:{n:'Tanneur',t:'solo',d:'Tu détestes ton métier : tu gagnes seulement si tu es éliminé.'},
+ villageois:{n:'Villageois',t:'village',d:'Aucun pouvoir. Écoute, déduis, démasque les loups.'}
+};
+const ORD=Object.keys(R),TEAM={loup:'Camp des loups',village:'Village',solo:'Solitaire'};
+const MAX={loup:2,villageois:3},mx=k=>MAX[k]||1;
+const sortR=a=>a.sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y));
+const PRESETS=[
+ {n:'Découverte',r:['loup','loup','voyante','voleur','noiseuse','insomniaque','villageois']},
+ {n:'Fourberie',r:['loup','loup','voyante','voleur','noiseuse','tanneur','villageois']},
+ {n:'Chaos',r:['loup','loup','voyante','voleur','noiseuse','ivrogne','insomniaque']},
+ {n:'Chasse',r:['loup','loup','voyante','voleur','chasseur','insomniaque','villageois']}
+];
+function fit(r,n){r=r.slice();const need=n+3;
+ while(r.length>need){let i=-1;for(let j=r.length-1;j>=0;j--)if(r[j]!='loup'){i=j;break}r.splice(i<0?r.length-1:i,1)}
+ for(const k of ['villageois','villageois','villageois','insomniaque','chasseur','tanneur','ivrogne']){if(r.length>=need)break;if(r.filter(x=>x==k).length<mx(k))r.push(k)}
+ return sortR(r)}
+
+const IC={
+ loup:'<path d="M8 6l10 12h12L40 6l-2 20-8 12-6 5-6-5-8-12z"/><circle cx="18" cy="26" r="2.2" class="f"/><circle cx="30" cy="26" r="2.2" class="f"/>',
+ voyante:'<path d="M4 24c8-12 32-12 40 0-8 12-32 12-40 0z"/><circle cx="24" cy="24" r="6"/>',
+ voleur:'<path d="M5 18c9-5 29-5 38 0 0 10-8 12-14 8H19c-6 4-14 2-14-8z"/><circle cx="15" cy="20" r="2.5" class="f"/><circle cx="33" cy="20" r="2.5" class="f"/>',
+ noiseuse:'<path d="M8 16h28M30 10l6 6-6 6M40 32H12M18 26l-6 6 6 6"/>',
+ ivrogne:'<path d="M20 4h8v10c6 4 6 8 6 12v16H14V26c0-4 0-8 6-12z"/><path d="M14 30h20"/>',
+ insomniaque:'<path d="M30 6a18 18 0 1 0 12 26A14 14 0 1 1 30 6z"/>',
+ chasseur:'<circle cx="24" cy="24" r="14"/><path d="M24 4v12M24 32v12M4 24h12M32 24h12"/>',
+ tanneur:'<path d="M14 6h20l6 8-4 10 6 10-10 8H16L6 34l6-10-4-10z"/>',
+ villageois:'<path d="M6 24L24 8l18 16M12 20v22h24V20M20 42V30h8v12"/>'
+};
+const ico=(k,cl='')=>`<svg class="ico ${cl}" viewBox="0 0 48 48" aria-hidden="true">${IC[k]}</svg>`;
+const mini=k=>`<span class="mini t-${R[k].t}">${ico(k)}${R[k].n}</span>`;
+
+/* ---------- Moteur ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function deal(order,roles){const s=shuffle(roles),init={};order.forEach((p,i)=>init[p]=s[i]);[0,1,2].forEach(i=>init['C'+i]=s[order.length+i]);return init}
+
+function resolve(order,init,acts,names){
+ const c={...init},info={},log=[],N=p=>names[p]||'?',RN=k=>R[k].n,cN=i=>'carte '+(i+1)+' du centre';
+ const of=r=>order.filter(p=>init[p]==r),wolves=of('loup');
+ order.forEach(p=>info[p]='Tu as dormi paisiblement.');
+ for(const p of wolves){const a=acts[p]||{};
+  if(wolves.length>1)info[p]='Ta meute : '+wolves.map(N).join(' et ')+'.';
+  else{info[p]='Tu es le seul loup-garou parmi les joueurs.';
+   if(a.center!=null){const k='C'+a.center;info[p]+=' La '+cN(a.center)+' est : '+RN(init[k])+'.';log.push(N(p)+', loup solitaire, a regardé la '+cN(a.center)+' ('+RN(init[k])+').')}
+   else log.push(N(p)+', loup solitaire, n’a pas regardé le centre.')}}
+ if(wolves.length>1)log.push('Les loups '+wolves.map(N).join(' et ')+' se sont reconnus.');
+ for(const p of of('voyante')){const a=acts[p]||{};
+  if(a.player){info[p]=N(a.player)+' est '+RN(init[a.player])+'.';log.push(N(p)+', voyante, a vu que '+N(a.player)+' était '+RN(init[a.player])+'.')}
+  else if(a.centers){const t=a.centers.map(i=>cN(i)+' : '+RN(init['C'+i]));info[p]='Au centre — '+t.join(' ; ')+'.';log.push(N(p)+', voyante, a regardé le centre ('+t.join(', ')+').')}
+  else{info[p]='Tu n’as rien regardé.';log.push(N(p)+', voyante, n’a rien regardé.')}}
+ for(const p of of('voleur')){const a=acts[p]||{};
+  if(a.player){const t=a.player;[c[p],c[t]]=[c[t],c[p]];info[p]='Tu as volé la carte de '+N(t)+'. Tu es maintenant : '+RN(c[p])+'.';log.push(N(p)+', voleur, a pris la carte de '+N(t)+' et est devenu '+RN(c[p])+'.')}
+  else{info[p]='Tu n’as rien volé : tu restes Voleur.';log.push(N(p)+', voleur, n’a rien volé.')}}
+ for(const p of of('noiseuse')){const a=acts[p]||{};
+  if(a.a&&a.b){[c[a.a],c[a.b]]=[c[a.b],c[a.a]];info[p]='Tu as échangé les cartes de '+N(a.a)+' et '+N(a.b)+'.';log.push(N(p)+', noiseuse, a échangé les cartes de '+N(a.a)+' et '+N(a.b)+'.')}
+  else{info[p]='Tu n’as rien échangé.';log.push(N(p)+', noiseuse, n’a rien fait.')}}
+ for(const p of of('ivrogne')){const a=acts[p]||{},i=a.center??0,k='C'+i;[c[p],c[k]]=[c[k],c[p]];info[p]='Tu as pris la '+cN(i)+' sans la regarder. Qui es-tu, maintenant ?';log.push(N(p)+', ivrogne, a pris la '+cN(i)+' ('+RN(c[p])+').')}
+ for(const p of of('insomniaque')){info[p]='Au petit matin, ta carte est : '+RN(c[p])+(c[p]=='insomniaque'?' (inchangée).':'. Elle a changé !');log.push(N(p)+', insomniaque, s’est réveillée '+RN(c[p])+'.')}
+ return {fin:c,info,log}}
+
+function judge(order,fin,votes,names){
+ const cnt={};order.forEach(p=>cnt[p]=0);order.forEach(p=>{if(votes[p] in cnt)cnt[votes[p]]++});
+ const max=Math.max(...order.map(p=>cnt[p])),dead=max>=2?order.filter(p=>cnt[p]==max):[];let hunt='';
+ for(const p of dead.slice())if(fin[p]=='chasseur'){const t=votes[p];if(t&&!dead.includes(t)){dead.push(t);hunt=names[p]+', chasseur, emporte '+names[t]+' dans sa chute.'}}
+ const wIn=order.some(p=>fin[p]=='loup'),tan=dead.some(p=>fin[p]=='tanneur');let village,wolf;
+ if(wIn){village=dead.some(p=>fin[p]=='loup');wolf=!village&&!tan}else{village=dead.length==0;wolf=false}
+ const win={};order.forEach(p=>{const r=fin[p];win[p]=r=='tanneur'?dead.includes(p):r=='loup'?wolf:village});
+ return {cnt,dead,win,village,wolf,tan,hunt,wIn}}
+function score(G,o){const sc={...(G.scores||{})};G.order.forEach(p=>{const n=G.names[p];sc[n]=(sc[n]||0)+(o.win[p]?1:0)});return sc}
+
+/* ---------- État ---------- */
+const S={mode:'home'};
+const newL=()=>({phase:'setup',list:['','','',''],roles:PRESETS[0].r.slice(),dur:300,scores:{}});
+let L=newL(),O={code:'',game:null,players:[],un:[]};
+let sel={p:[],c:[]},flip=false,busy=false,lastKey='';
+const hm={name:LS.get('lg_name')||'',code:''};
+const resetUI=()=>{sel={p:[],c:[]};flip=false};
+const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+const err=()=>toast('Impossible d’enregistrer. As-tu le droit de modifier cette page ?');
+
+const PFX='une-nuit-au-village-';
+let peer=null,conns={},hostConn=null,isHost=false,wl=null;
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ',newCode=()=>{let c='';for(let i=0;i<4;i++)c+=AL[Math.floor(Math.random()*AL.length)];return c};
+function commit(){const st={t:'s',game:O.game,players:O.players};
+ for(const c of Object.values(conns))if(c.open)try{c.send(st)}catch(e){}
+ LS.set('lg_host',JSON.stringify({code:O.code,game:O.game,players:O.players}));render();hostTick()}
+function gUp(up){if(!isHost)return;Object.assign(O.game,up);commit()}
+function applyP(id,d){const p=O.players.find(x=>x.id==id);if(p)Object.assign(p,d);commit()}
+function send(m){if(hostConn&&hostConn.open)try{hostConn.send(m);return}catch(e){}toast('Connexion à l’hôte perdue, reconnexion…');connect()}
+const pw=d=>{if(isHost)applyP(pid,d);else send({t:'p',d})};
+async function wake(){try{if(navigator.wakeLock&&document.visibilityState=='visible'&&S.mode!='home'&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+function hostStart(code,state){
+ isHost=true;const nm=(hm.name||'').trim();
+ O={code,game:state?.game||{code,host:pid,phase:'lobby',round:0,roles:PRESETS[0].r.slice(),dur:300,scores:{}},players:state?.players||[],un:[]};
+ O.game.host=pid;const me=O.players.find(p=>p.id==pid);if(me){if(nm)me.name=nm}else O.players.unshift({id:pid,name:nm||'Hôte',j:Date.now(),r:-1,act:null,ok:false,vote:null});
+ S.mode='online';LS.set('lg_code',code);LS.set('lg_role','host');render();
+ const P=peer=new Peer(PFX+code);
+ P.on('open',()=>commit());
+ P.on('connection',c=>{c.on('data',m=>onHostMsg(c,m));c.on('close',()=>{if(c.pid&&conns[c.pid]===c)delete conns[c.pid]})});
+ P.on('disconnected',()=>{if(peer===P&&!P.destroyed)setTimeout(()=>{try{P.reconnect()}catch(e){}},1000)});
+ P.on('error',e=>{if(peer!==P)return;
+  if(e.type=='unavailable-id'){P.destroy();if(state||O.game.round){toast('Réouverture de la partie…');setTimeout(()=>hostStart(code,{game:O.game,players:O.players}),4000)}else hostStart(newCode())}
+  else if(e.type!='peer-unavailable')toast('Réseau instable ('+e.type+'), reconnexion…')})}
+function onHostMsg(c,m){if(!m||typeof m!='object')return;
+ if(m.t=='hello'){const id=String(m.id||'').slice(0,24);if(!id)return;const name=String(m.name||'?').slice(0,16);c.pid=id;conns[id]=c;
+  const p=O.players.find(x=>x.id==id);if(p)p.name=name;else O.players.push({id,name,j:Date.now(),r:-1,act:null,ok:false,vote:null});commit()}
+ else if(m.t=='p'&&c.pid){const d=m.d||{},o={};for(const k of ['r','act','ok','vote'])if(k in d)o[k]=d[k];applyP(c.pid,o)}}
+function clientStart(code){isHost=false;O={code,game:null,players:[],un:[]};S.mode='online';LS.set('lg_code',code);LS.set('lg_role','client');render();
+ const P=peer=new Peer();
+ P.on('open',()=>connect());
+ P.on('disconnected',()=>{if(peer===P&&!P.destroyed)setTimeout(()=>{try{P.reconnect()}catch(e){}},1000)});
+ P.on('error',e=>{if(peer!==P)return;
+  if(e.type=='peer-unavailable'){if(!O.game){toast('Aucune partie ouverte avec ce code');leave()}else{toast('Hôte injoignable, nouvel essai…');setTimeout(connect,3000)}}
+  else toast('Réseau instable ('+e.type+'), reconnexion…')})}
+function connect(){if(!peer||peer.destroyed||peer.disconnected||S.mode!='online'||isHost)return;if(hostConn&&hostConn.open)return;
+ const c=hostConn=peer.connect(PFX+O.code,{reliable:true});
+ c.on('open',()=>c.send({t:'hello',id:pid,name:(hm.name||'').trim()}));
+ c.on('data',m=>{if(m&&m.t=='s'){O.game=m.game;O.players=m.players||[];render()}});
+ c.on('close',()=>{if(S.mode=='online'&&hostConn===c){hostConn=null;setTimeout(connect,2000)}})}
+function leave(){const P=peer;peer=null;try{P&&P.destroy()}catch(e){}conns={};hostConn=null;isHost=false;S.mode='home';LS.del('lg_code');try{wl&&wl.release()}catch(e){}render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='visible'||S.mode!='online')return;wake();
+ if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch(e){}
+ if(!isHost)setTimeout(connect,800)});
+
+
+
+
+
+/* ---------- Écrans communs ---------- */
+const moonBack=`<svg class="ico big" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6a18 18 0 1 0 12 26A14 14 0 1 1 30 6z"/></svg>`;
+function roleCard(k){const x=R[k];
+ return flip?`<div class="rc open t-${x.t}" data-a="flip" role="button" tabindex="0">${ico(k,'big')}<div class="tm">${TEAM[x.t]}</div><h2>${x.n}</h2><p>${x.d}</p><small class="f">Touche pour cacher</small></div>`
+ :`<button class="rc back" data-a="flip">${moonBack}<b>Touche pour découvrir ta carte</b><small>Cache bien ton écran</small></button>`}
+
+function nightUI(G,me){
+ const r=G.init[me],others=G.order.filter(p=>p!=me),N=p=>esc(G.names[p]);
+ const pc=p=>`<button class="chip ${sel.p.includes(p)?'on':''}" data-a="sp" data-v="${esc(p)}">${N(p)}</button>`;
+ const C=[0,1,2].map(i=>`<button class="chip ${sel.c.includes(i)?'on':''}" data-a="sc" data-v="${i}">Centre ${i+1}</button>`).join('');
+ const P=`<div class="chips">${others.map(pc).join('')}</div>`;
+ let h,can=true,lbl='Je dors';
+ const lone=r=='loup'&&G.order.filter(p=>G.init[p]=='loup').length==1;
+ switch(r){
+  case 'loup':if(lone){h='<p>Tu es seul… Tu peux regarder une carte du centre.</p><div class="chips">'+C+'</div>';lbl=sel.c.length?'Regarder':'Ne rien regarder'}else h='<p>Au réveil, tu découvriras ta meute.</p>';break;
+  case 'voyante':h='<p>Choisis un joueur <b>ou</b> deux cartes du centre.</p>'+P+'<div class="chips">'+C+'</div>';const none=!sel.p.length&&!sel.c.length;can=none||sel.p.length==1||sel.c.length==2;lbl=none?'Ne rien regarder':'Regarder';break;
+  case 'voleur':h='<p>Avec qui échanger ta carte ?</p>'+P;lbl=sel.p.length?'Voler cette carte':'Ne rien voler';break;
+  case 'noiseuse':h='<p>Choisis deux joueurs : leurs cartes seront échangées.</p>'+P;can=sel.p.length!=1;lbl=sel.p.length==2?'Échanger':'Ne rien faire';break;
+  case 'ivrogne':h='<p>Choisis la carte du centre que tu prends, sans la voir.</p><div class="chips">'+C+'</div>';can=sel.c.length==1;lbl='Échanger';break;
+  case 'insomniaque':h='<p>Tu regarderas ta carte au petit matin.</p>';break;
+  default:h='<p>Rien à faire cette nuit. Fais semblant d’agir, pour ne pas te trahir.</p>'}
+ return {h,can,lbl}}
+function buildAct(r){
+ if(r=='loup')return sel.c.length?{center:sel.c[0]}:{};
+ if(r=='voyante')return sel.p.length?{player:sel.p[0]}:sel.c.length==2?{centers:sel.c.slice()}:{};
+ if(r=='voleur')return sel.p.length?{player:sel.p[0]}:{};
+ if(r=='noiseuse')return sel.p.length==2?{a:sel.p[0],b:sel.p[1]}:{};
+ if(r=='ivrogne')return {center:sel.c[0]};
+ return {}}
+
+function nightScreen(G,me){const u=nightUI(G,me);
+ return `<div class="step">Nuit ${G.round} · ${esc(G.names[me])}</div>${roleCard(G.init[me])}
+ ${flip?`<div class="panel">${u.h}<button class="btn" data-a="act" ${u.can?'':'disabled'}>${u.lbl}</button></div>`:'<p class="hint c">Retourne ta carte pour jouer ton rôle.</p>'}`}
+function infoScreen(G,me){
+ return `<div class="step">Le coq chante · ${esc(G.names[me])}</div>
+ <div class="panel"><p class="hint" style="margin:0">Ta carte de départ</p><div class="chips">${mini(G.init[me])}</div><p class="big">${esc(G.info[me])}</p></div>
+ <button class="btn" data-a="ok">${S.mode=='local'?'J’ai retenu, cacher':'J’ai retenu'}</button>`}
+function dayScreen(G,me,ctl){const left=Math.max(0,G.dayEnd-Date.now());
+ return `<h2 class="c" style="margin-top:18px">Le village se réveille</h2>
+ <div class="timer"><span id="tm">${left?fmt(left):'Votez !'}</span><div class="bar"><i id="tb" style="width:${left/(G.dur*1000)*100}%"></i></div></div>
+ <p class="hint c">Débattez : qui est loup ? Tout le monde a le droit de mentir.</p>
+ ${me?`<details class="panel"><summary>Ma carte et ce que j’ai appris</summary><div class="chips">${mini(G.init[me])}</div><p>${esc(G.info?.[me]||'')}</p><p class="hint">Attention : ta carte a pu être échangée pendant la nuit.</p></details>`:''}
+ ${ctl?'<button class="btn" data-a="tovote">Passer au vote</button>':'<p class="hint c">L’hôte lancera le vote, sinon il démarre à la fin du chrono.</p>'}
+ ${picker(G.roles,G.order.length,false)}`}
+function voteScreen(G,me){
+ return `<div class="step">Vote · ${esc(G.names[me])}</div><h2 class="c" style="margin-top:12px">Qui veux-tu éliminer ?</h2>
+ <div class="chips big">${G.order.filter(p=>p!=me).map(p=>`<button class="chip ${sel.p.includes(p)?'on':''}" data-a="sp" data-v="${esc(p)}">${esc(G.names[p])}</button>`).join('')}</div>
+ <p class="hint">Est éliminé celui qui reçoit le plus de voix, avec au moins 2 voix. En cas d’égalité, tous les ex æquo tombent.</p>
+ <button class="btn" data-a="vote" ${sel.p.length==1?'':'disabled'}>Voter</button>`}
+const wait=(t,s='',x='')=>`<div class="wt"><div class="moon"></div><h2>${t}</h2><p>${s}</p>${x}</div>`;
+
+function revealScreen(G,ctl,hostName){const o=G.out,N=p=>esc(G.names[p]);
+ const title=o.village?'Le village l’emporte':o.wolf?'Les loups-garous l’emportent':o.tan?'Le Tanneur l’emporte':'Tout le monde a perdu';
+ const winners=G.order.filter(p=>o.win[p]).map(N);
+ const subs=[o.dead.length?'Éliminé'+(o.dead.length>1?'s':'')+' : '+o.dead.map(N).join(', ')+'.':'Personne n’est éliminé.'];
+ if(o.hunt)subs.push(esc(o.hunt));if(!o.wIn)subs.push('Il n’y avait aucun loup parmi vous !');
+ if(o.tan&&!(!o.village&&!o.wolf))subs.push('Le Tanneur a obtenu ce qu’il voulait.');
+ const rows=G.order.map(p=>`<div class="pr ${o.dead.includes(p)?'dead':''}"><div><b>${N(p)}</b><small>${o.cnt[p]} voix · a voté contre ${o.votes[p]?N(o.votes[p]):'personne'}</small></div><div class="ch">${mini(G.init[p])}${G.init[p]!=G.fin[p]?' → '+mini(G.fin[p]):''}</div><span class="wb ${o.win[p]?'w':'l'}">${o.win[p]?'Gagne':'Perd'}</span></div>`).join('');
+ const cen=[0,1,2].map(i=>{const k='C'+i;return `<div class="ch" style="padding:6px 0">Centre ${i+1} : ${mini(G.init[k])}${G.init[k]!=G.fin[k]?' → '+mini(G.fin[k]):''}</div>`}).join('');
+ const sc=Object.entries(G.scores||{}).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="sc"><span>${esc(n)}</span><span>${v} pt${v>1?'s':''}</span></div>`).join('');
+ return `<div class="res"><h2>${title}</h2>${subs.map(s=>`<p class="sub">${s}</p>`).join('')}<p class="sub hint">${winners.length?'Gagnants : '+winners.join(', '):'Aucun gagnant'}</p></div>
+ <div class="panel"><h3>Les cartes, du début à la fin</h3>${rows}</div>
+ <div class="panel"><h3>Au centre</h3>${cen}</div>
+ <div class="panel"><h3>Ce qui s’est passé cette nuit</h3><ul class="log">${(G.log||[]).map(l=>`<li>${esc(l)}</li>`).join('')||'<li>Une nuit calme.</li>'}</ul></div>
+ <div class="panel"><h3>Classement</h3>${sc}</div>
+ ${ctl?'<button class="btn" data-a="next">Manche suivante</button><button class="btn ghost" data-a="edit">Changer les rôles ou les joueurs</button>':`<p class="hint c">${esc(hostName||'L’animateur')} lance la manche suivante.</p>`}`}
+
+function picker(roles,n,ed){const need=n+3,cnt={};roles.forEach(k=>cnt[k]=(cnt[k]||0)+1);
+ return `<div class="panel"><div class="ph"><h3>Cartes en jeu</h3><span class="${roles.length==need?'okc':'bad'}">${roles.length} / ${need}</span></div>
+ ${ed?`<div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-a="pre" data-v="${i}">${p.n}</button>`).join('')}</div>`:''}
+ ${ORD.map(k=>{const c=cnt[k]||0;if(!ed&&!c)return'';return `<div class="rr t-${R[k].t}">${ico(k)}<div><b>${R[k].n}</b>${c>1?' ×'+c:''}<small>${R[k].d}</small></div>${ed?`<div class="st"><button data-a="rc" data-v="${k}:-1" ${c?'':'disabled'} aria-label="Retirer ${R[k].n}">−</button><span>${c}</span><button data-a="rc" data-v="${k}:1" ${c>=mx(k)?'disabled':''} aria-label="Ajouter ${R[k].n}">+</button></div>`:''}</div>`}).join('')}
+ <p class="hint">${ed?`Il faut ${need} cartes : une par joueur, plus 3 au centre.`:'Ces cartes sont en jeu : 3 d’entre elles dorment au centre.'}</p></div>`}
+const durPick=d=>`<div class="panel"><h3>Durée du débat</h3><div class="chips">${[180,300,480].map(s=>`<button class="chip ${d==s?'on':''}" data-a="dur" data-v="${s}">${s/60} min</button>`).join('')}</div></div>`;
+
+const rules=()=>`<details class="panel rules"><summary>Les règles en une minute</summary><ol>
+<li>Chacun reçoit une carte secrète ; 3 cartes restent au centre. Il peut donc y avoir deux loups parmi vous… ou aucun.</li>
+<li>Une seule nuit : chacun joue son rôle en secret sur son écran. Certains rôles échangent des cartes, tu n’es peut-être plus qui tu crois.</li>
+<li>Au réveil, débat chronométré. Tout le monde peut mentir.</li>
+<li>Vote : le plus visé (2 voix minimum) est éliminé. Égalité : tous les ex æquo.</li>
+<li>Le village gagne si un loup meurt, les loups si aucun loup ne meurt. Sans loup parmi les joueurs, le village gagne si personne ne meurt.</li>
+<li>C’est ta carte <b>de fin de nuit</b> qui décide de ton camp.</li></ol>
+<p class="hint">Une manche dure 5 à 10 minutes : enchaînez-en plusieurs, les points s’additionnent.</p></details>`;
+
+/* ---------- Accueil ---------- */
+const HERO=`<div class="hero"><svg viewBox="0 0 360 190" role="img" aria-label="Un loup hurle à la pleine lune au-dessus d’un village endormi">
+<defs><radialGradient id="gl" cx=".7" cy=".36" r=".45"><stop offset="0" stop-color="#f2c14e" stop-opacity=".38"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0a18"/><stop offset="1" stop-color="#231a4d"/></linearGradient></defs>
+<rect width="360" height="190" fill="url(#sk)"/><rect width="360" height="190" fill="url(#gl)"/>
+<g fill="#efeaff"><circle cx="30" cy="28" r="1.2"/><circle cx="80" cy="54" r="1"/><circle cx="120" cy="20" r="1.4"/><circle cx="160" cy="62" r=".9"/><circle cx="196" cy="30" r="1.1"/><circle cx="320" cy="24" r="1.3"/><circle cx="340" cy="70" r="1"/><circle cx="56" cy="90" r=".8"/><circle cx="300" cy="104" r=".8"/></g>
+<circle cx="252" cy="68" r="34" fill="#f6dc8f"/><circle cx="240" cy="58" r="6" fill="#e9c975"/><circle cx="264" cy="82" r="4.5" fill="#e9c975"/><circle cx="258" cy="56" r="2.5" fill="#e9c975"/>
+<path d="M0 150Q80 112 170 136T360 128V190H0z" fill="#15102f"/>
+<path d="M52 142C50 130 54 118 62 110l2-14 6-12 4-12 4 8 6-10 2 12 10-6-6 12-8 6-2 10c6 12 12 24 14 38z" fill="#07050f"/><path d="M53 142c-12-2-16-10-10-16 2 8 6 12 12 12z" fill="#07050f"/>
+<g fill="#07050f"><path d="M196 160v-22l14-12 14 12v22z"/><path d="M232 164v-30l18-16 18 16v30z"/><path d="M280 162v-20l12-10 12 10v20z"/><path d="M316 162v-42l8-14 8 14v42z"/><path d="M0 170Q120 150 360 162V190H0z"/></g>
+<g fill="#f2c14e"><rect x="206" y="142" width="5" height="6"/><rect x="246" y="138" width="6" height="7"/><rect x="290" y="146" width="5" height="5"/><rect x="322" y="128" width="4" height="7"/></g></svg></div>
+<div class="ttl"><h1>Une nuit au village</h1><p>Le loup-garou en une seule nuit, pensé pour 4</p></div>`;
+
+function home(){
+ const last=LS.get('lg_code'),ok=!!window.Peer;let lc=null;try{lc=JSON.parse(LS.get('lg_local')||'null')}catch(e){}
+  const st=ok?'':'<div class="warn"><b>Module de connexion introuvable.</b> Vérifie la connexion internet puis recharge la page. Le mode un seul téléphone marche quand même.</div>';
+ return HERO+`<div class="panel"><label for="nm">Ton prénom</label><input id="nm" value="${esc(hm.name)}" maxlength="16" placeholder="Ex. Camille" autocomplete="off">
+ ${last&&ok?`<button class="btn" data-a="join" data-v="${esc(last)}">Revenir dans la partie ${esc(last)}</button>`:''}
+ <button class="btn ${last&&ok?'ghost':''}" data-a="create" ${ok?'':'disabled'}>Créer une partie</button>
+ <div class="row"><input id="cd" value="${esc(hm.code)}" placeholder="CODE" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Code de la partie"><button class="btn ghost" data-a="join" ${ok?'':'disabled'}>Rejoindre</button></div></div>
+ ${st}
+ ${lc&&lc.phase&&lc.phase!='setup'?'<button class="btn ghost" data-a="resume">Reprendre la partie sur ce téléphone</button>':''}
+ <button class="btn ghost" data-a="local">Jouer avec un seul téléphone</button>${rules()}`}
+
+/* ---------- Mode un seul téléphone ---------- */
+function setup(){const n=L.list.length;
+ return `<h2 style="margin-top:16px">Les joueurs</h2><div class="panel">${L.list.map((v,i)=>`<input id="n${i}" data-n="${i}" value="${esc(v)}" placeholder="Joueur ${i+1}" maxlength="16" autocomplete="off">`).join('')}
+ <div class="row"><button class="btn ghost sm" data-a="np" data-v="-1" ${n<=3?'disabled':''}>Un joueur de moins</button><button class="btn ghost sm" data-a="np" data-v="1" ${n>=8?'disabled':''}>Un joueur de plus</button></div></div>
+ ${picker(L.roles,n,true)}${durPick(L.dur)}<button class="btn" data-a="lstart" ${L.roles.length==n+3?'':'disabled'}>Commencer la nuit</button>`}
+function localView(){const G=L,me=G.order?.[G.pi];
+ const top=`<div class="bar0"><span>Un seul téléphone${G.round&&G.phase!='setup'?' · manche '+G.round:''}</span><span>${sndBtn()} <button class="lnk" data-a="home">Quitter</button></span></div>`;
+ if(G.phase=='setup')return top+setup();
+ const hand=t=>`<div class="hand"><small>${t}</small><p>Passe le téléphone à</p><b>${esc(G.names[me])}</b><button class="btn" data-a="me">C’est moi, je regarde</button><small>Les autres, regardez ailleurs.</small></div>`;
+ const k=` · ${G.pi+1}/${G.order.length}`;
+ switch(G.phase){
+  case 'night':return top+(G.ps?nightScreen(G,me):hand('La nuit tombe'+k));
+  case 'info':return top+(G.ps?infoScreen(G,me):hand('Révélations du matin'+k));
+  case 'day':return top+dayScreen(G,null,true);
+  case 'vote':return top+(G.ps?voteScreen(G,me):hand('Vote secret'+k));
+  case 'reveal':return top+revealScreen(G,true)}}
+function startLocalRound(){
+ const order=L.list.map((_,i)=>'p'+i),names={};order.forEach((p,i)=>names[p]=(L.list[i]||'').trim()||('Joueur '+(i+1)));
+ if(L.roles.length!=order.length+3){L.phase='setup';return render()}
+ Object.assign(L,{order,names,round:(L.round||0)+1,init:deal(order,L.roles),acts:{},votes:{},fin:null,info:null,log:null,out:null,phase:'night',pi:0,ps:0});render()}
+function nextPass(done){L.pi++;L.ps=0;if(L.pi>=L.order.length){L.pi=0;done()}render()}
+
+/* ---------- Mode plusieurs téléphones ---------- */
+function og(){const g=O.game||{},acts={},ok={},votes={};for(const p of O.players)if(p.r===g.round){if(p.act)acts[p.id]=p.act;if(p.ok)ok[p.id]=1;if(p.vote)votes[p.id]=p.vote}return {...g,acts,ok,votes}}
+function lobby(g,ctl){const host=O.players.find(p=>p.id==g.host),n=O.players.length;
+ return `<div class="code"><small>Code de la partie</small><b>${esc(O.code)}</b><small>Les autres l’entrent sur leur téléphone</small></div>
+ <div class="panel"><h3>Joueurs</h3><ul class="pl">${O.players.map(p=>`<li>${esc(p.name)}${p.id==g.host?'<em>anime</em>':''}${p.id==pid?'<em>toi</em>':''}</li>`).join('')}</ul></div>
+ ${ctl?picker(g.roles,n,true)+durPick(g.dur)+`<button class="btn" data-a="start" ${n>=3&&g.roles.length==n+3?'':'disabled'}>Lancer la nuit</button>${n<3?'<p class="hint c">Il faut au moins 3 joueurs.</p>':''}`
+ :picker(g.roles,n,false)+`<p class="hint c">${esc(host?.name||'L’animateur')} lance la partie quand tout le monde est là.</p>`}`}
+function onlineView(){const g=O.game;
+ const top=`<div class="bar0"><span>Partie <b>${esc(O.code)}</b> · ${O.players.length} joueurs</span><span>${sndBtn()} <button class="lnk" data-a="home">Quitter</button></span></div>`;
+ if(!g)return top+wait('Connexion à la partie…');
+ const G=og(),ctl=g.host==pid;
+ if(g.phase=='lobby')return top+lobby(g,ctl);
+ if(!(g.order||[]).includes(pid))return top+wait('Partie en cours','Tu joueras dès la prochaine manche.');
+ const tot=G.order.length,cnt=o=>G.order.filter(p=>o[p]).length,take='<p class="hint">'+(ctl?'Garde ton écran allumé : ton téléphone fait tourner la partie.':'Si ça bloque, vérifiez que l’écran de l’hôte est allumé.')+'</p>';
+ const hostName=O.players.find(p=>p.id==g.host)?.name;
+ switch(g.phase){
+  case 'night':return top+(G.acts[pid]?wait('La nuit tombe…',`${cnt(G.acts)} / ${tot} ont joué leur rôle`,take):nightScreen(G,pid));
+  case 'info':return top+(G.ok[pid]?wait('Le jour se lève…',`${cnt(G.ok)} / ${tot} sont prêts`,take):infoScreen(G,pid));
+  case 'day':return top+dayScreen(G,pid,ctl);
+  case 'vote':return top+(G.votes[pid]?wait('Dépouillement…',`${cnt(G.votes)} / ${tot} ont voté`,take):voteScreen(G,pid));
+  case 'reveal':return top+revealScreen(G,ctl,hostName)}
+ return top}
+function hostTick(){const g=O.game;if(S.mode!='online'||!g||g.host!=pid||busy||!g.order)return;
+ const G=og(),all=f=>G.order.every(f);let up=null;
+ if(g.phase=='night'&&all(p=>G.acts[p])){const r=resolve(G.order,G.init,G.acts,G.names);up={phase:'info',fin:r.fin,info:r.info,log:r.log}}
+ else if(g.phase=='info'&&all(p=>G.ok[p]))up={phase:'day',dayEnd:Date.now()+g.dur*1000};
+ else if(g.phase=='day'&&Date.now()>g.dayEnd)up={phase:'vote'};
+ else if(g.phase=='vote'&&all(p=>G.votes[p])){const o=judge(G.order,G.fin,G.votes,G.names);up={phase:'reveal',out:{...o,votes:G.votes},scores:score(G,o)}}
+ if(up)gUp(up)}
+async function startOnlineRound(){const g=O.game,ps=O.players.slice().sort((a,b)=>a.j-b.j),order=ps.map(p=>p.id),names={};ps.forEach(p=>names[p.id]=p.name);
+ if(g.roles.length!=order.length+3){toast('Il faut '+(order.length+3)+' cartes pour '+order.length+' joueurs');return gUp({phase:'lobby'})}
+ gUp({phase:'night',round:(g.round||0)+1,order,names,init:deal(order,g.roles),fin:null,info:null,log:null,out:null,dayEnd:0})}
+function need(){const n=(hm.name||'').trim();if(!n){toast('Entre ton prénom');$('#nm')?.focus();return null}LS.set('lg_name',n);return n}
+
+/* ---------- Actions ---------- */
+const ctx=()=>S.mode=='local'?{G:L,me:L.order[L.pi]}:{G:og(),me:pid};
+function setRoles(fn){if(S.mode=='local'){L.roles=fn(L.roles.slice());render()}else if(isHost)gUp({roles:fn(O.game.roles.slice())})}
+const A={
+ create:()=>{if(!need())return;wake();hostStart(newCode())},
+ join:v=>{if(!need())return;const code=(v||hm.code||'').trim().toUpperCase();if(code.length!=4)return toast('Entre le code à 4 lettres');wake();
+  if(v&&LS.get('lg_role')=='host'){let st=null;try{st=JSON.parse(LS.get('lg_host')||'null')}catch(e){}hostStart(code,st&&st.code==code?st:null)}else clientStart(code)},
+ local:()=>{wake();if(!L.list)L=newL();if(!L.list[0]&&hm.name)L.list[0]=hm.name;S.mode='local';render()},
+ resume:()=>{try{L=JSON.parse(LS.get('lg_local'))}catch(e){L=newL()}S.mode='local';render()},
+ home:()=>{if(S.mode=='online')return leave();if(L.phase=='reveal')LS.del('lg_local');S.mode='home';render()},
+ flip:()=>{flip=!flip;render()},
+ me:()=>{L.ps=1;render()},
+ sp:v=>{const {G,me}=ctx(),r=G.phase=='vote'?'vote':G.init[me],max=r=='noiseuse'?2:1;
+  if(sel.p.includes(v))sel.p=sel.p.filter(x=>x!=v);else{sel.p.push(v);if(sel.p.length>max)sel.p.shift()}
+  if(r=='voyante')sel.c=[];render()},
+ sc:v=>{v=+v;const {G,me}=ctx(),r=G.init[me],max=r=='voyante'?2:1;
+  if(sel.c.includes(v))sel.c=sel.c.filter(x=>x!=v);else{sel.c.push(v);if(sel.c.length>max)sel.c.shift()}
+  if(r=='voyante')sel.p=[];render()},
+ act:()=>{const {G,me}=ctx(),act={...buildAct(G.init[me]),done:1};
+  if(S.mode=='local'){L.acts[me]=act;nextPass(()=>{const r=resolve(L.order,L.init,L.acts,L.names);Object.assign(L,{fin:r.fin,info:r.info,log:r.log,phase:'info'})})}
+  else pw({r:G.round,act,ok:false,vote:null})},
+ ok:()=>{if(S.mode=='local')nextPass(()=>{L.phase='day';L.dayEnd=Date.now()+L.dur*1000});else pw({ok:true})},
+ tovote:()=>{if(S.mode=='local'){Object.assign(L,{phase:'vote',pi:0,ps:0,votes:{}});render()}else gUp({phase:'vote'})},
+ vote:()=>{const {me}=ctx(),t=sel.p[0];if(!t)return;
+  if(S.mode=='local'){L.votes[me]=t;nextPass(()=>{const o=judge(L.order,L.fin,L.votes,L.names);L.out={...o,votes:{...L.votes}};L.scores=score(L,o);L.phase='reveal'})}
+  else pw({vote:t})},
+ next:()=>S.mode=='local'?startLocalRound():startOnlineRound(),
+ start:()=>startOnlineRound(),
+ edit:()=>{if(S.mode=='local'){L.phase='setup';render()}else gUp({phase:'lobby'})},
+ rc:v=>{const [k,d]=v.split(':');setRoles(r=>{if(d=='1')r.push(k);else r.splice(r.indexOf(k),1);return sortR(r)})},
+ pre:v=>{const n=S.mode=='local'?L.list.length:O.players.length;setRoles(()=>fit(PRESETS[+v].r,n))},
+ dur:v=>{if(S.mode=='local'){L.dur=+v;render()}else gUp({dur:+v})},
+ np:v=>{if(+v>0)L.list.push('');else L.list.pop();L.roles=fit(L.roles,L.list.length);render()},
+ lstart:()=>startLocalRound(),
+ snd:()=>{const on=!sndOn();LS.set('lg_snd',on?'1':'0');if(on)actx();render()}
+};
+app.addEventListener('click',e=>{if(sndOn())actx();setTimeout(sceneUpdate,0);const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
+app.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('div[data-a]')){e.preventDefault();e.target.click()}});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.n!=null)L.list[+t.dataset.n]=t.value;else if(t.id=='nm')hm.name=t.value;else if(t.id=='cd'){t.value=t.value.toUpperCase();hm.code=t.value}});
+
+/* ---------- Sons (générés, aucun fichier) ---------- */
+const SND={ctx:null,m:null,noise:null,scene:'',stop:[]};
+const isHostNow=()=>S.mode=='local'||(S.mode=='online'&&O.game?.host==pid);
+const sndOn=()=>{const v=LS.get('lg_snd');return v==null?isHostNow():v=='1'};
+const sndBtn=()=>`<button class="lnk" data-a="snd">${sndOn()?'Son : oui':'Son : non'}</button>`;
+function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{SND.ctx=new C()}catch(e){return null}
+ SND.m=SND.ctx.createGain();SND.m.gain.value=.8;SND.m.connect(SND.ctx.destination);
+ const b=SND.ctx.createBuffer(1,SND.ctx.sampleRate*2,SND.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=b}
+ if(SND.ctx.state=='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}
+const T=()=>SND.ctx.currentTime;
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function tone(f,t,dur,vol,type='sine'){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g).connect(SND.m);env(g,t,.01,vol,dur);o.start(t);o.stop(t+dur+.05)}
+function bus(vol){const g=SND.ctx.createGain();g.gain.setValueAtTime(.0001,T());g.gain.exponentialRampToValueAtTime(vol,T()+2.5);g.connect(SND.m);
+ SND.stop.push(()=>{const t=T();g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(g.gain.value,.0001),t);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);setTimeout(()=>g.disconnect(),1500)});return g}
+function every(ms,f){const id=setInterval(()=>{if(SND.ctx)try{f()}catch(e){}},ms);SND.stop.push(()=>clearInterval(id))}
+function later(ms,f){const id=setTimeout(()=>{if(SND.ctx)try{f()}catch(e){}},ms);SND.stop.push(()=>clearTimeout(id))}
+function pad(freqs,vol,cut){const g=bus(vol),lp=SND.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;lp.connect(g);
+ freqs.forEach((f,i)=>{const o=SND.ctx.createOscillator();o.type='triangle';o.frequency.value=f;o.detune.value=(i-1)*6;o.connect(lp);o.start();SND.stop.push(()=>setTimeout(()=>{try{o.stop()}catch(e){}},1500))})}
+function wind(vol){const c=SND.ctx,s=c.createBufferSource(),bp=c.createBiquadFilter(),g=bus(vol);s.buffer=SND.noise;s.loop=true;bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.8;s.connect(bp).connect(g);s.start();
+ every(3000,()=>bp.frequency.linearRampToValueAtTime(300+Math.random()*600,T()+3));SND.stop.push(()=>setTimeout(()=>{try{s.stop()}catch(e){}},1500))}
+function cricket(){const t=T(),f=4300+Math.random()*300;for(let i=0;i<3;i++)tone(f,t+i*.06,.04,.03)}
+function owl(){const t=T();tone(390,t,.35,.08);tone(340,t+.5,.6,.07)}
+function howl(vol=.12){const c=SND.ctx,t=T(),o=c.createOscillator(),v=c.createOscillator(),vg=c.createGain(),lp=c.createBiquadFilter(),g=c.createGain();
+ o.type='sawtooth';lp.type='lowpass';lp.frequency.value=1100;v.frequency.value=5.5;vg.gain.value=7;v.connect(vg).connect(o.frequency);
+ o.frequency.setValueAtTime(260,t);o.frequency.linearRampToValueAtTime(520,t+.9);o.frequency.linearRampToValueAtTime(560,t+2.2);o.frequency.linearRampToValueAtTime(380,t+3.4);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.6);g.gain.setValueAtTime(vol,t+2.4);g.gain.exponentialRampToValueAtTime(.0001,t+3.6);
+ o.connect(lp).connect(g).connect(SND.m);o.start(t);v.start(t);o.stop(t+3.7);v.stop(t+3.7)}
+function bird(){const c=SND.ctx,t=T(),n=2+Math.floor(Math.random()*3),b=2400+Math.random()*1600;
+ for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain(),s=t+i*.13;o.frequency.setValueAtTime(b,s);o.frequency.exponentialRampToValueAtTime(b*1.4,s+.08);o.connect(g).connect(SND.m);env(g,s,.01,.035,.09);o.start(s);o.stop(s+.12)}}
+function chime(notes,vol=.09,gap=.18){const t=T();notes.forEach((f,i)=>{tone(f,t+i*gap,1.6,vol);tone(f*2,t+i*gap,.8,vol/4)})}
+function thump(){const c=SND.ctx,t=T();[0,.24].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(80,t+d);o.frequency.exponentialRampToValueAtTime(40,t+d+.15);o.connect(g).connect(SND.m);env(g,t+d,.01,i?.25:.35,.18);o.start(t+d);o.stop(t+d+.25)})}
+function tick(){if(SND.ctx&&sndOn())tone(1800,T(),.03,.05,'square')}
+const SCN={
+ night(){wind(.18);pad([146.8,174.6,220],.035,700);every(800,()=>{if(Math.random()<.55)cricket()});every(9000,()=>{if(Math.random()<.5)owl()});later(600,()=>howl())},
+ dawn(){chime([440,554.4,659.3,880]);pad([146.8,185,220],.025,1200);every(1500,()=>{if(Math.random()<.6)bird()})},
+ day(){pad([146.8,185,220,293.7],.02,1400);every(2200,()=>{if(Math.random()<.45)bird()})},
+ vote(){pad([73.4,110],.05,400);thump();every(1100,thump)},
+ rv_l(){howl(.14);later(900,()=>chime([293.7,349.2,440],.08,.25))},
+ rv_v(){chime([293.7,370,440,587.3,740],.09,.14)},
+ rv_n(){chime([392,370,349.2],.07,.3)}
+};
+function sceneFor(){const G=S.mode=='local'?L:S.mode=='online'?O.game:null;if(!G)return '';
+ const m={night:'night',info:'dawn',day:'day',vote:'vote'}[G.phase];if(m)return m+'|'+G.round;
+ if(G.phase=='reveal'&&G.out)return (G.out.wolf?'rv_l':G.out.village?'rv_v':'rv_n')+'|'+G.round;return ''}
+function sceneUpdate(){if(!SND.ctx)return;const w=sndOn()?sceneFor():'';if(w==SND.scene)return;
+ SND.stop.splice(0).forEach(f=>{try{f()}catch(e){}});SND.scene=w;if(w)try{SCN[w.split('|')[0]]()}catch(e){}}
+let lastTick=0;
+
+function render(){
+ const G=S.mode=='local'?L:S.mode=='online'?O.game:null;
+ const key=S.mode+'|'+(G?G.phase+'|'+G.round+(S.mode=='local'?'|'+G.pi+'|'+G.ps:''):'');
+ if(key!=lastKey){lastKey=key;resetUI();window.scrollTo(0,0)}
+ app.innerHTML=S.mode=='local'?localView():S.mode=='online'?onlineView():home();
+ if(S.mode=='local')LS.set('lg_local',JSON.stringify(L));sceneUpdate()}
+
+setInterval(()=>{const G=S.mode=='local'?L:S.mode=='online'?O.game:null;if(!G||G.phase!='day')return;
+ const left=Math.max(0,G.dayEnd-Date.now()),el=$('#tm'),b=$('#tb');
+ if(el)el.textContent=left?fmt(left):'Votez !';if(left>0&&left<10500){const s=Math.ceil(left/1000);if(s!=lastTick){lastTick=s;tick()}}if(b)b.style.width=(left/(G.dur*1000)*100)+'%';
+ if(!left&&S.mode=='online')hostTick()},500);
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({m:S.mode=='local'?'local':'',L:S.mode=='local'?L:null}));
+function start(d){if(d?.m=='local'&&d.L){L=d.L;S.mode='local'}render()}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
