@@ -89,6 +89,17 @@ details summary{cursor:pointer;font-weight:800;min-height:28px}
 .avpick{margin-bottom:6px}.avpick summary{color:var(--mute);font-weight:700;font-size:15px;padding:6px 0}
 .lock{min-height:0;cursor:default}.lock p{font-size:17px}.eq{font:800 40px/1.2 Cinzel,serif;color:var(--ink);margin:8px 0 4px}.eq span{color:var(--gold)}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}.kp button{min-height:62px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 24px "Nunito Sans",sans-serif;cursor:pointer}
+.pic{width:120px;height:120px}
+.sand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.sand button,.sand .dug{aspect-ratio:1;border-radius:12px;border:0}
+.sand button{background:radial-gradient(circle at 30% 30%,#e9c98a 0 6%,transparent 7%),radial-gradient(circle at 70% 60%,#c99f58 0 5%,transparent 6%),#d9b36c;cursor:pointer}
+.sand .dug{display:flex;align-items:center;justify-content:center;background:#5a4426;color:#f6e3bd;font-weight:800;font-size:14px;text-align:center}
+.poop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:16px;border-radius:18px;border:2px dashed #8c5a2f;background:var(--card);color:var(--ink);font:800 20px "Nunito Sans",sans-serif;cursor:pointer}
+.poop svg{transform:scale(var(--z));transition:transform .15s}
+.typed{font:800 28px/1.3 "Nunito Sans",sans-serif;color:var(--gold);min-height:40px;margin-top:8px}.typed i{display:inline-block;width:3px;height:1em;background:var(--gold);vertical-align:-3px;margin-left:2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.kb{display:flex;flex-direction:column;gap:6px;margin:8px 0}.kb div{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1 1 0;max-width:44px;min-height:50px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Nunito Sans",sans-serif;cursor:pointer;padding:0}
+.kb .w{max-width:80px;flex:1.4 1 0}.kb .sp{max-width:none;flex:4 1 0}.kb .okk{background:var(--gold);color:#1b1305}.kb button:disabled{opacity:.4}
 .kp .okk{background:var(--gold);color:#1b1305;border-color:var(--gold)}.kp button:disabled{opacity:.4}
 .mis{border-color:var(--gold)}.mt{font-weight:800;font-size:18px;margin:6px 0 0}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;height:260px;margin:18px 0}
@@ -378,10 +389,28 @@ function buildAct(r){
 
 const r2=()=>10+Math.floor(Math.random()*90);
 const LOCK='<svg class="ico big" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="22" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="31" r="2.5" class="f"/><path d="M24 33v4"/></svg>';
-function lockScreen(G,me){return `<div class="step">Nuit ${G.round} · ${esc(G.names[me])}</div>
- <div class="rc open t-loup lock">${LOCK}<div class="tm">Carte volée !</div><p>La méchante Caroline t’a volé ta carte. Résous cette addition pour la déverrouiller :</p>
- <div class="eq">${lk.a} + ${lk.b} = <span>${lk.v||'?'}</span></div></div>
- <div class="kp">${['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k=>`<button data-a="kp" data-v="${k}" class="${k=='ok'?'okk':''}" ${k=='ok'&&!lk.v?'disabled':''}>${k=='del'?'⌫':k=='ok'?'OK':k}</button>`).join('')}</div>`}
+const SHOVEL='<svg class="ico big" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6l12 12-4 4-12-12z"/><path d="M32 16L14 34"/><path d="M8 30l10 10-4 4c-3 3-8 3-10 0s-3-7 0-10z" class="f"/></svg>';
+const DOG='<svg viewBox="0 0 80 80" class="pic" aria-hidden="true"><ellipse cx="17" cy="34" rx="9" ry="19" fill="#7a4b2a" transform="rotate(18 17 34)"/><ellipse cx="63" cy="34" rx="9" ry="19" fill="#7a4b2a" transform="rotate(-18 63 34)"/><circle cx="40" cy="40" r="24" fill="#d9a066"/><ellipse cx="40" cy="52" rx="13" ry="10" fill="#f3d6b0"/><circle cx="31" cy="36" r="3.6" fill="#141022"/><circle cx="49" cy="36" r="3.6" fill="#141022"/><ellipse cx="40" cy="47" rx="5" ry="3.6" fill="#141022"/><path d="M40 51v4M34 57q6 5 12 0" stroke="#141022" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 60q2 8 6 4" fill="#ef5a5f"/></svg>';
+const POOP='<svg viewBox="0 0 80 80" class="pic" aria-hidden="true"><ellipse cx="40" cy="64" rx="30" ry="11" fill="#6b4222"/><ellipse cx="40" cy="50" rx="23" ry="10" fill="#7d4e28"/><ellipse cx="40" cy="37" rx="15" ry="8" fill="#8c5a2f"/><path d="M33 30q7-16 14-10q-5 2-4 8z" fill="#8c5a2f"/><circle cx="33" cy="50" r="2.6" fill="#141022"/><circle cx="47" cy="50" r="2.6" fill="#141022"/><path d="M34 57q6 4 12 0" stroke="#141022" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M12 22q4-6 0-12M66 20q4-6 0-12M22 14q3-5 0-9" stroke="#a9a1cc" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SHIELD='<svg class="ico big" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M18 22l4 4 8-8"/></svg>';
+function newEvent(){const t=['calc','sable','molky','crs'][Math.floor(Math.random()*4)];
+ if(t=='calc')return {t,a:r2(),b:r2(),v:'',ok:false};
+ if(t=='sable')return {t,k:Math.floor(Math.random()*12),dug:[],ok:false};
+ if(t=='molky')return {t,step:0,taps:0,ok:false};
+ return {t,v:'',ok:false}}
+const evCard=(icon,title,txt,extra='')=>`<div class="rc open lock" style="--tc:var(--gold)">${icon}<div class="tm">${title}</div><p>${txt}</p>${extra}</div>`;
+function lockScreen(G,me){const top=`<div class="step">Nuit ${G.round} · ${esc(G.names[me])}</div>`;
+ if(lk.t=='sable'){const hint=i=>{const d=Math.abs((i>>2)-(lk.k>>2))+Math.abs(i%4-lk.k%4);return d==1?'Brûlant !':d==2?'Chaud':'Froid'};
+  return top+evCard(SHOVEL,'Carte perdue !','Laurent était chargé de te donner ta carte, mais sur son chemin il a croisé une bouteille de vin rouge… et il l’a perdue. Retrouve-la dans ce bac à sable !')
+  +`<div class="sand">${Array.from({length:12},(_,i)=>lk.dug.includes(i)?`<div class="dug">${hint(i)}</div>`:`<button data-a="dig" data-v="${i}" aria-label="Creuser ici"></button>`).join('')}</div><p class="hint c">Touche le sable pour creuser. Plus c’est chaud, plus tu es proche.</p>`}
+ if(lk.t=='molky'){if(!lk.step)return top+evCard(DOG,'Molky a mangé ta carte !','Pour la retrouver, dis-lui d’abord de s’asseoir…')+'<button class="btn" data-a="sit">Assis, Molky !</button>';
+  return top+evCard('','Bon chien.','Molky s’est assis et a fait son affaire. Maintenant, fouille dans son caca pour retrouver ta carte.')
+  +`<button class="poop" data-a="poop" style="--z:${1-lk.taps/10}">${POOP}<b>Fouille ! ${lk.taps}/8</b></button>`}
+ if(lk.t=='crs'){const rows=['azertyuiop','qsdfghjklm','wxcvbn'];
+  return top+evCard(SHIELD,'Garde à vue !','Un CRS a confisqué ta carte : tu es en garde à vue. Pour avoir le droit de jouer et récupérer ta carte, écris « vive macron ».',`<div class="typed">${esc(lk.v)||'&nbsp;'}<i></i></div>`)
+  +`<div class="kb">${rows.map(r=>`<div>${[...r].map(ch=>`<button data-a="key" data-v="${ch}">${ch}</button>`).join('')}</div>`).join('')}<div><button class="w" data-a="key" data-v="del">⌫</button><button class="sp" data-a="key" data-v=" ">espace</button><button class="w okk" data-a="key" data-v="ok" ${lk.v.trim()?'':'disabled'}>OK</button></div></div>`}
+ return top+evCard(LOCK,'Carte volée !','La méchante Caroline t’a volé ta carte. Résous cette addition pour la déverrouiller :',`<div class="eq">${lk.a} + ${lk.b} = <span>${lk.v||'?'}</span></div>`)
+  +`<div class="kp">${['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k=>`<button data-a="kp" data-v="${k}" class="${k=='ok'?'okk':''}" ${k=='ok'&&!lk.v?'disabled':''}>${k=='del'?'⌫':k=='ok'?'OK':k}</button>`).join('')}</div>`}
 function nightScreen(G,me){if(lk&&!lk.ok)return lockScreen(G,me);const u=nightUI(G,me);
  return `<div class="step">Nuit ${G.round} · ${esc(G.names[me])}</div>${roleCard(G.init[me])}
  ${flip?`<div class="panel">${u.h}<button class="btn" data-a="act" ${u.can?'':'disabled'}>${u.lbl}</button></div>${G.missions?.[me]?`<div class="panel mis"><p class="hint" style="margin:0">Ta mission secrète · +1 point</p><p class="mt">${esc(mtext(G,me))}</p></div>`:''}`:'<p class="hint c">Retourne ta carte pour jouer ton rôle.</p>'}`}
@@ -543,7 +572,11 @@ const A={
  local:()=>{wake();if(!L.list)L=newL();if(!L.list[0]&&hm.name)L.list[0]=hm.name;S.mode='local';render()},
  resume:()=>{try{L=JSON.parse(LS.get('lg_local'))}catch(e){L=newL()}S.mode='local';render()},
  home:()=>{if(S.mode=='online')return leave();if(L.phase=='reveal')LS.del('lg_local');S.mode='home';render()},
- flip:()=>{if(!flip){const {G}=ctx();if(G&&G.phase=='night'&&!lk)lk=Math.random()<.2?{a:r2(),b:r2(),v:'',ok:false}:{ok:true};if(lk&&!lk.ok)return render()}flip=!flip;render()},
+ flip:()=>{if(!flip){const {G}=ctx();if(G&&G.phase=='night'&&!lk)lk=Math.random()<.25?newEvent():{ok:true};if(lk&&!lk.ok)return render()}flip=!flip;render()},
+ dig:v=>{if(!lk||lk.ok||lk.t!='sable')return;const i=+v;if(i==lk.k){lk.ok=true;flip=true;toast('Trouvée ! Laurent te doit un verre.')}else if(!lk.dug.includes(i))lk.dug.push(i);render()},
+ sit:()=>{if(lk&&lk.t=='molky'){lk.step=1;render()}},
+ poop:()=>{if(!lk||lk.t!='molky'||lk.ok)return;lk.taps++;if(lk.taps>=8){lk.ok=true;flip=true;toast('Beurk… mais ta carte est sauvée !')}render()},
+ key:v=>{if(!lk||lk.t!='crs'||lk.ok)return;if(v=='del')lk.v=lk.v.slice(0,-1);else if(v=='ok'){if(lk.v.trim().replace(/\s+/g,' ')=='vive macron'){lk.ok=true;flip=true;toast('Le CRS te relâche. Ta carte t’est rendue.')}else{lk.v='';toast('Le CRS n’est pas convaincu. Recommence.')}}else if(lk.v.length<20)lk.v+=v;render()},
  kp:v=>{if(!lk||lk.ok)return;if(v=='del')lk.v=lk.v.slice(0,-1);else if(v=='ok'){if(+lk.v==lk.a+lk.b){lk.ok=true;flip=true;toast('Bravo, ta carte est libérée !')}else{lk.v='';toast('Raté ! Caroline ricane… Réessaie.')}}else if(lk.v.length<3)lk.v+=v;render()},
  me:()=>{L.ps=1;render()},
  sp:v=>{const {G,me}=ctx(),r=G.phase=='vote'?'vote':G.init[me],max=r=='noiseuse'?2:1;
