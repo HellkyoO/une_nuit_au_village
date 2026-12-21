@@ -79,6 +79,12 @@ input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--c
 .sc{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-weight:700}.sc span:last-child{color:var(--gold)}
 details summary{cursor:pointer;font-weight:800;min-height:28px}
 .rules ol{padding-left:20px;margin:10px 0}.rules li{margin:6px 0}
+.mis{border-color:var(--gold)}.mt{font-weight:800;font-size:18px;margin:6px 0 0}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;height:260px;margin:18px 0}
+.pc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;text-align:center}
+.pc b{font-size:17px;overflow-wrap:anywhere}.pc span{color:var(--gold);font-weight:800;font-size:14px;margin-bottom:6px}
+.pc i{display:flex;align-items:flex-start;justify-content:center;width:100%;border-radius:12px 12px 0 0;background:linear-gradient(var(--gold),#b98a22);color:#1b1305;font:800 28px Cinzel,serif;font-style:normal;padding-top:8px}
+.tt{padding:10px 0;border-top:1px solid var(--line)}.tt h3{color:var(--gold);font-size:17px;margin:0 0 2px}.tt p{margin:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2350;color:var(--ink);border:1px solid var(--gold);padding:12px 16px;border-radius:12px;width:max-content;max-width:90vw;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.on{opacity:1}
 </style>
 <main class="wrap" id="app">
@@ -170,7 +176,42 @@ function judge(order,fin,votes,names){
  if(wIn){village=dead.some(p=>fin[p]=='loup');wolf=!village&&!tan}else{village=dead.length==0;wolf=false}
  const win={};order.forEach(p=>{const r=fin[p];win[p]=r=='tanneur'?dead.includes(p):r=='loup'?wolf:village});
  return {cnt,dead,win,village,wolf,tan,hunt,wIn}}
-function score(G,o){const sc={...(G.scores||{})};G.order.forEach(p=>{const n=G.names[p];sc[n]=(sc[n]||0)+(o.win[p]?1:0)});return sc}
+function score(G,o){const sc={...(G.scores||{})};G.order.forEach(p=>{const n=G.names[p];sc[n]=(sc[n]||0)+(o.win[p]?1:0)+(o.mis&&o.mis[p]===true?1:0)});return sc}
+const MIS=[
+ {k:'novote',t:()=>'Ne reçois aucune voix au vote.',a:(p,o)=>o.cnt[p]==0},
+ {k:'target',x:1,t:x=>`Fais en sorte que ${x} reçoive au moins 2 voix.`,a:(p,o,m)=>o.cnt[m.x]>=2},
+ {k:'same',x:1,t:x=>`Vote pour la même personne que ${x}.`,a:(p,o,m)=>!!o.votes[p]&&o.votes[p]==o.votes[m.x]},
+ {k:'blood',t:()=>'Survis au vote, et fais que quelqu’un d’autre soit éliminé.',a:(p,o)=>!o.dead.includes(p)&&o.dead.length>0},
+ {k:'peace',t:()=>'Fais en sorte que personne ne soit éliminé.',a:(p,o)=>o.dead.length==0},
+ {k:'word',t:()=>'Place le mot « gâteau » dans le débat, sans que personne ne le relève.'},
+ {k:'accuse',x:1,t:x=>`Accuse ${x} au moins deux fois pendant le débat.`},
+ {k:'defend',x:1,t:x=>`Défends ${x} jusqu’au bout du débat.`},
+ {k:'seer',t:()=>'Affirme être la Voyante à un moment du débat.'},
+ {k:'accent',t:()=>'Parle avec un accent pendant tout le débat.'},
+ {k:'ask',t:()=>'Pose au moins une question à chaque joueur.'},
+ {k:'laugh',t:()=>'Fais rire toute la table au moins une fois.'},
+ {k:'bday',t:()=>'Glisse « … et c’est pour ça que j’aime les anniversaires » dans une phrase.'},
+ {k:'whisper',t:()=>'Chuchote pendant au moins une de tes interventions.'}
+];
+const MK=Object.fromEntries(MIS.map(m=>[m.k,m]));
+function assignMis(order){const pool=shuffle(MIS),m={};order.forEach((p,i)=>{const d=pool[i%pool.length],o=order.filter(x=>x!=p);m[p]={k:d.k,x:d.x?o[Math.floor(Math.random()*o.length)]:null}});return m}
+const mtext=(G,p)=>{const m=G.missions?.[p];if(!m||!MK[m.k])return '';return MK[m.k].t(m.x?(G.names[m.x]||'?'):'')};
+const misAuto=k=>!!MK[k]?.a;
+function misCheck(G,o){const r={};if(!G.missions)return r;G.order.forEach(p=>{const m=G.missions[p];if(!m||!MK[m.k])return;r[p]=MK[m.k].a?!!MK[m.k].a(p,o,m):false});return r}
+function addStats(G,o){const st=JSON.parse(JSON.stringify(G.stats||{}));
+ for(const p of G.order){const n=G.names[p],s=st[n]=st[n]||{r:0,w:0,lw:0,d:0,v:0,f:0,c:0,m:0};
+  s.r++;if(o.win[p])s.w++;if(G.fin[p]=='loup'&&o.win[p])s.lw++;if(o.dead.includes(p))s.d++;s.v+=o.cnt[p]||0;
+  const t=o.votes[p];if(t&&G.fin[t]=='loup')s.f++;if(G.init[p]!=G.fin[p])s.c++;if(o.mis&&o.mis[p]===true)s.m++}
+ return st}
+function finish(G,votes){const o=judge(G.order,G.fin,votes,G.names);o.votes={...votes};o.mis=misCheck(G,o);return {out:o,scores:score(G,o),stats:addStats(G,o)}}
+function titles(st){const E=Object.entries(st||{});
+ const best=f=>{let m=0;E.forEach(([,s])=>m=Math.max(m,f(s)));return m>0?{n:E.filter(([,s])=>f(s)==m).map(([n])=>n),v:m}:null};
+ const T=[['Grand Méchant Loup','victoire',' dans la peau d’un loup',s=>s.lw],['Flair de limier','vote',' contre un vrai loup',s=>s.f],
+  ['Cible préférée du village','voix',' reçue',s=>s.v],['Martyr du village','élimination','',s=>s.d],
+  ['Caméléon','nuit',' où sa carte a changé de main',s=>s.c],['Agent secret','mission',' réussie',s=>s.m],['Meilleur bluffeur','victoire','',s=>s.w]];
+ const out=T.map(([t,u,x,f])=>{const b=best(f);if(!b)return null;const pl=b.v>1&&u!='voix'?'s':'';return {t,n:b.n,d:b.v+' '+u+pl+x.replace(/(reçue|réussie)$/,m=>m+(b.v>1?'s':''))}}).filter(Boolean);
+ const surv=E.filter(([,s])=>s.d==0).map(([n])=>n);if(surv.length&&surv.length<E.length)out.push({t:'Increvable',n:surv,d:'jamais éliminé de la soirée'});
+ return out}
 
 /* ---------- État ---------- */
 const S={mode:'home'};
@@ -263,16 +304,17 @@ function buildAct(r){
 
 function nightScreen(G,me){const u=nightUI(G,me);
  return `<div class="step">Nuit ${G.round} · ${esc(G.names[me])}</div>${roleCard(G.init[me])}
- ${flip?`<div class="panel">${u.h}<button class="btn" data-a="act" ${u.can?'':'disabled'}>${u.lbl}</button></div>`:'<p class="hint c">Retourne ta carte pour jouer ton rôle.</p>'}`}
+ ${flip?`<div class="panel">${u.h}<button class="btn" data-a="act" ${u.can?'':'disabled'}>${u.lbl}</button></div>${G.missions?.[me]?`<div class="panel mis"><p class="hint" style="margin:0">Ta mission secrète · +1 point</p><p class="mt">${esc(mtext(G,me))}</p></div>`:''}`:'<p class="hint c">Retourne ta carte pour jouer ton rôle.</p>'}`}
 function infoScreen(G,me){
  return `<div class="step">Le coq chante · ${esc(G.names[me])}</div>
  <div class="panel"><p class="hint" style="margin:0">Ta carte de départ</p><div class="chips">${mini(G.init[me])}</div><p class="big">${esc(G.info[me])}</p></div>
+ ${G.missions?.[me]?`<div class="panel mis"><p class="hint" style="margin:0">Ta mission secrète · +1 point</p><p class="mt">${esc(mtext(G,me))}</p></div>`:''}
  <button class="btn" data-a="ok">${S.mode=='local'?'J’ai retenu, cacher':'J’ai retenu'}</button>`}
 function dayScreen(G,me,ctl){const left=Math.max(0,G.dayEnd-Date.now());
  return `<h2 class="c" style="margin-top:18px">Le village se réveille</h2>
  <div class="timer"><span id="tm">${left?fmt(left):'Votez !'}</span><div class="bar"><i id="tb" style="width:${left/(G.dur*1000)*100}%"></i></div></div>
  <p class="hint c">Débattez : qui est loup ? Tout le monde a le droit de mentir.</p>
- ${me?`<details class="panel"><summary>Ma carte et ce que j’ai appris</summary><div class="chips">${mini(G.init[me])}</div><p>${esc(G.info?.[me]||'')}</p><p class="hint">Attention : ta carte a pu être échangée pendant la nuit.</p></details>`:''}
+ ${me?`<details class="panel"><summary>Ma carte et ce que j’ai appris</summary><div class="chips">${mini(G.init[me])}</div><p>${esc(G.info?.[me]||'')}</p><p class="hint">Attention : ta carte a pu être échangée pendant la nuit.</p>${G.missions?.[me]?`<p><b>Mission :</b> ${esc(mtext(G,me))}</p>`:''}</details>`:''}
  ${ctl?'<button class="btn" data-a="tovote">Passer au vote</button>':'<p class="hint c">L’hôte lancera le vote, sinon il démarre à la fin du chrono.</p>'}
  ${picker(G.roles,G.order.length,false)}`}
 function voteScreen(G,me){
@@ -295,9 +337,20 @@ function revealScreen(G,ctl,hostName){const o=G.out,N=p=>esc(G.names[p]);
  <div class="panel"><h3>Les cartes, du début à la fin</h3>${rows}</div>
  <div class="panel"><h3>Au centre</h3>${cen}</div>
  <div class="panel"><h3>Ce qui s’est passé cette nuit</h3><ul class="log">${(G.log||[]).map(l=>`<li>${esc(l)}</li>`).join('')||'<li>Une nuit calme.</li>'}</ul></div>
+ ${G.missions?`<div class="panel"><h3>Missions secrètes</h3>${G.order.map(p=>{const m=G.missions[p],au=m&&misAuto(m.k),ok=o.mis?.[p]===true;
+   return `<div class="pr"><div><b>${N(p)}</b><small>${esc(mtext(G,p))}</small></div>${au?`<span class="wb ${ok?'w':'l'}">${ok?'Réussie':'Ratée'}</span>`:ctl?`<button class="chip ${ok?'on':''}" data-a="mis" data-v="${esc(p)}" style="grid-row:1;grid-column:2">${ok?'Réussie':'Réussie ?'}</button>`:`<span class="wb ${ok?'w':'l'}">${ok?'Réussie':'À valider'}</span>`}</div>`}).join('')}
+   <p class="hint">Les missions de débat sont validées par ${ctl?'toi, après avoir écouté la table':'l’hôte, avec l’avis de la table'}.</p></div>`:''}
  <div class="panel"><h3>Classement</h3>${sc}</div>
- ${ctl?'<button class="btn" data-a="next">Manche suivante</button><button class="btn ghost" data-a="edit">Changer les rôles ou les joueurs</button>':`<p class="hint c">${esc(hostName||'L’animateur')} lance la manche suivante.</p>`}`}
+ ${ctl?'<button class="btn" data-a="next">Manche suivante</button><button class="btn ghost" data-a="fin">Fin de soirée : podium et titres</button><button class="btn ghost" data-a="edit">Changer les rôles ou les joueurs</button>':`<p class="hint c">${esc(hostName||'L’animateur')} lance la manche suivante.</p>`}`}
 
+function finalScreen(G,ctl){const sc=Object.entries(G.scores||{}).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...sc.map(x=>x[1]));
+ const pod=[sc[1],sc[0],sc[2]].map((e,i)=>e?`<div class="pc"><b>${esc(e[0])}</b><span>${e[1]} pt${e[1]>1?'s':''}</span><i style="height:${30+70*e[1]/mx}%">${[2,1,3][i]}</i></div>`:'<div class="pc"></div>').join('');
+ const tl=titles(G.stats).map(t=>`<div class="tt"><h3>${t.t}</h3><p><b>${t.n.map(esc).join(' et ')}</b> · ${t.d}</p></div>`).join('');
+ return `<div class="res"><h2>Fin de la soirée</h2><p class="sub hint">${Object.values(G.stats||{})[0]?.r||G.round||0} manche(s) jouée(s)</p></div>
+ <div class="pod">${pod}</div>${sc.length>3?`<div class="panel">${sc.slice(3).map(([n,v],i)=>`<div class="sc"><span>${i+4}. ${esc(n)}</span><span>${v} pts</span></div>`).join('')}</div>`:''}
+ <div class="panel"><h3>Les titres de la soirée</h3>${tl||'<p class="hint">Jouez quelques manches pour débloquer les titres.</p>'}</div>
+ ${ctl?'<button class="btn" data-a="next">Rejouer une manche</button><button class="btn ghost" data-a="reset">Nouvelle soirée, scores à zéro</button>':''}`}
+function misPick(on){return `<div class="panel"><h3>Missions secrètes</h3><div class="chips"><button class="chip ${on!==false?'on':''}" data-a="mon" data-v="1">Oui</button><button class="chip ${on===false?'on':''}" data-a="mon" data-v="0">Non</button></div><p class="hint">Chaque manche, un petit défi secret par joueur, pour 1 point bonus.</p></div>`}
 function picker(roles,n,ed){const need=n+3,cnt={};roles.forEach(k=>cnt[k]=(cnt[k]||0)+1);
  return `<div class="panel"><div class="ph"><h3>Cartes en jeu</h3><span class="${roles.length==need?'okc':'bad'}">${roles.length} / ${need}</span></div>
  ${ed?`<div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-a="pre" data-v="${i}">${p.n}</button>`).join('')}</div>`:''}
@@ -341,7 +394,7 @@ function home(){
 function setup(){const n=L.list.length;
  return `<h2 style="margin-top:16px">Les joueurs</h2><div class="panel">${L.list.map((v,i)=>`<input id="n${i}" data-n="${i}" value="${esc(v)}" placeholder="Joueur ${i+1}" maxlength="16" autocomplete="off">`).join('')}
  <div class="row"><button class="btn ghost sm" data-a="np" data-v="-1" ${n<=3?'disabled':''}>Un joueur de moins</button><button class="btn ghost sm" data-a="np" data-v="1" ${n>=8?'disabled':''}>Un joueur de plus</button></div></div>
- ${picker(L.roles,n,true)}${durPick(L.dur)}<button class="btn" data-a="lstart" ${L.roles.length==n+3?'':'disabled'}>Commencer la nuit</button>`}
+ ${picker(L.roles,n,true)}${durPick(L.dur)}${misPick(L.mon)}<button class="btn" data-a="lstart" ${L.roles.length==n+3?'':'disabled'}>Commencer la nuit</button>`}
 function localView(){const G=L,me=G.order?.[G.pi];
  const top=`<div class="bar0"><span>Un seul téléphone${G.round&&G.phase!='setup'?' · manche '+G.round:''}</span><span>${sndBtn()} <button class="lnk" data-a="home">Quitter</button></span></div>`;
  if(G.phase=='setup')return top+setup();
@@ -352,11 +405,12 @@ function localView(){const G=L,me=G.order?.[G.pi];
   case 'info':return top+(G.ps?infoScreen(G,me):hand('Révélations du matin'+k));
   case 'day':return top+dayScreen(G,null,true);
   case 'vote':return top+(G.ps?voteScreen(G,me):hand('Vote secret'+k));
-  case 'reveal':return top+revealScreen(G,true)}}
+  case 'reveal':return top+revealScreen(G,true);
+  case 'final':return top+finalScreen(G,true)}}
 function startLocalRound(){
  const order=L.list.map((_,i)=>'p'+i),names={};order.forEach((p,i)=>names[p]=(L.list[i]||'').trim()||('Joueur '+(i+1)));
  if(L.roles.length!=order.length+3){L.phase='setup';return render()}
- Object.assign(L,{order,names,round:(L.round||0)+1,init:deal(order,L.roles),acts:{},votes:{},fin:null,info:null,log:null,out:null,phase:'night',pi:0,ps:0});render()}
+ Object.assign(L,{order,names,round:(L.round||0)+1,init:deal(order,L.roles),missions:L.mon===false?null:assignMis(order),acts:{},votes:{},fin:null,info:null,log:null,out:null,phase:'night',pi:0,ps:0});render()}
 function nextPass(done){L.pi++;L.ps=0;if(L.pi>=L.order.length){L.pi=0;done()}render()}
 
 /* ---------- Mode plusieurs téléphones ---------- */
@@ -364,7 +418,7 @@ function og(){const g=O.game||{},acts={},ok={},votes={};for(const p of O.players
 function lobby(g,ctl){const host=O.players.find(p=>p.id==g.host),n=O.players.length;
  return `<div class="code"><small>Code de la partie</small><b>${esc(O.code)}</b><small>Les autres l’entrent sur leur téléphone</small></div>
  <div class="panel"><h3>Joueurs</h3><ul class="pl">${O.players.map(p=>`<li>${esc(p.name)}${p.id==g.host?'<em>anime</em>':''}${p.id==pid?'<em>toi</em>':''}</li>`).join('')}</ul></div>
- ${ctl?picker(g.roles,n,true)+durPick(g.dur)+`<button class="btn" data-a="start" ${n>=3&&g.roles.length==n+3?'':'disabled'}>Lancer la nuit</button>${n<3?'<p class="hint c">Il faut au moins 3 joueurs.</p>':''}`
+ ${ctl?picker(g.roles,n,true)+durPick(g.dur)+misPick(g.mon)+`<button class="btn" data-a="start" ${n>=3&&g.roles.length==n+3?'':'disabled'}>Lancer la nuit</button>${n<3?'<p class="hint c">Il faut au moins 3 joueurs.</p>':''}`
  :picker(g.roles,n,false)+`<p class="hint c">${esc(host?.name||'L’animateur')} lance la partie quand tout le monde est là.</p>`}`}
 function onlineView(){const g=O.game;
  const top=`<div class="bar0"><span>Partie <b>${esc(O.code)}</b> · ${O.players.length} joueurs</span><span>${sndBtn()} <button class="lnk" data-a="home">Quitter</button></span></div>`;
@@ -379,18 +433,19 @@ function onlineView(){const g=O.game;
   case 'info':return top+(G.ok[pid]?wait('Le jour se lève…',`${cnt(G.ok)} / ${tot} sont prêts`,take):infoScreen(G,pid));
   case 'day':return top+dayScreen(G,pid,ctl);
   case 'vote':return top+(G.votes[pid]?wait('Dépouillement…',`${cnt(G.votes)} / ${tot} ont voté`,take):voteScreen(G,pid));
-  case 'reveal':return top+revealScreen(G,ctl,hostName)}
+  case 'reveal':return top+revealScreen(G,ctl,hostName);
+  case 'final':return top+finalScreen(G,ctl)}
  return top}
 function hostTick(){const g=O.game;if(S.mode!='online'||!g||g.host!=pid||busy||!g.order)return;
  const G=og(),all=f=>G.order.every(f);let up=null;
  if(g.phase=='night'&&all(p=>G.acts[p])){const r=resolve(G.order,G.init,G.acts,G.names);up={phase:'info',fin:r.fin,info:r.info,log:r.log}}
  else if(g.phase=='info'&&all(p=>G.ok[p]))up={phase:'day',dayEnd:Date.now()+g.dur*1000};
  else if(g.phase=='day'&&Date.now()>g.dayEnd)up={phase:'vote'};
- else if(g.phase=='vote'&&all(p=>G.votes[p])){const o=judge(G.order,G.fin,G.votes,G.names);up={phase:'reveal',out:{...o,votes:G.votes},scores:score(G,o)}}
+ else if(g.phase=='vote'&&all(p=>G.votes[p]))up={phase:'reveal',...finish(G,G.votes)};
  if(up)gUp(up)}
 async function startOnlineRound(){const g=O.game,ps=O.players.slice().sort((a,b)=>a.j-b.j),order=ps.map(p=>p.id),names={};ps.forEach(p=>names[p.id]=p.name);
  if(g.roles.length!=order.length+3){toast('Il faut '+(order.length+3)+' cartes pour '+order.length+' joueurs');return gUp({phase:'lobby'})}
- gUp({phase:'night',round:(g.round||0)+1,order,names,init:deal(order,g.roles),fin:null,info:null,log:null,out:null,dayEnd:0})}
+ gUp({phase:'night',round:(g.round||0)+1,order,names,init:deal(order,g.roles),missions:g.mon===false?null:assignMis(order),fin:null,info:null,log:null,out:null,dayEnd:0})}
 function need(){const n=(hm.name||'').trim();if(!n){toast('Entre ton prénom');$('#nm')?.focus();return null}LS.set('lg_name',n);return n}
 
 /* ---------- Actions ---------- */
@@ -417,7 +472,7 @@ const A={
  ok:()=>{if(S.mode=='local')nextPass(()=>{L.phase='day';L.dayEnd=Date.now()+L.dur*1000});else pw({ok:true})},
  tovote:()=>{if(S.mode=='local'){Object.assign(L,{phase:'vote',pi:0,ps:0,votes:{}});render()}else gUp({phase:'vote'})},
  vote:()=>{const {me}=ctx(),t=sel.p[0];if(!t)return;
-  if(S.mode=='local'){L.votes[me]=t;nextPass(()=>{const o=judge(L.order,L.fin,L.votes,L.names);L.out={...o,votes:{...L.votes}};L.scores=score(L,o);L.phase='reveal'})}
+  if(S.mode=='local'){L.votes[me]=t;nextPass(()=>{Object.assign(L,finish(L,L.votes));L.phase='reveal'})}
   else pw({vote:t})},
  next:()=>S.mode=='local'?startLocalRound():startOnlineRound(),
  start:()=>startOnlineRound(),
@@ -427,9 +482,15 @@ const A={
  dur:v=>{if(S.mode=='local'){L.dur=+v;render()}else gUp({dur:+v})},
  np:v=>{if(+v>0)L.list.push('');else L.list.pop();L.roles=fit(L.roles,L.list.length);render()},
  lstart:()=>startLocalRound(),
+ mon:v=>{if(S.mode=='local'){L.mon=v=='1';render()}else gUp({mon:v=='1'})},
+ fin:()=>{if(S.mode=='local'){L.phase='final';render()}else gUp({phase:'final'})},
+ reset:()=>{if(S.mode=='local'){Object.assign(L,{scores:{},stats:{},round:0,phase:'setup'});render()}else gUp({scores:{},stats:{},round:0,phase:'lobby'})},
+ mis:p=>{const G=S.mode=='local'?L:O.game;if(S.mode=='online'&&!isHostNow())return;const o=G.out;if(!o||!G.missions?.[p]||misAuto(G.missions[p].k))return;
+  const cur=o.mis?.[p]===true,nm=G.names[p],d=cur?-1:1,sc={...G.scores},st=JSON.parse(JSON.stringify(G.stats||{}));sc[nm]=(sc[nm]||0)+d;if(st[nm])st[nm].m+=d;
+  const up={out:{...o,mis:{...(o.mis||{}),[p]:!cur}},scores:sc,stats:st};if(S.mode=='local'){Object.assign(L,up);render()}else gUp(up)},
  snd:()=>{const on=!sndOn();LS.set('lg_snd',on?'1':'0');if(on)actx();render()}
 };
-app.addEventListener('click',e=>{if(sndOn())actx();setTimeout(sceneUpdate,0);const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
+app.addEventListener('click',e=>{if(sndOn()){actx();unlockVoice()}setTimeout(sceneUpdate,0);const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
 app.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('div[data-a]')){e.preventDefault();e.target.click()}});
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.n!=null)L.list[+t.dataset.n]=t.value;else if(t.id=='nm')hm.name=t.value;else if(t.id=='cd'){t.value=t.value.toUpperCase();hm.code=t.value}});
 
@@ -465,6 +526,21 @@ function bird(){const c=SND.ctx,t=T(),n=2+Math.floor(Math.random()*3),b=2400+Mat
 function chime(notes,vol=.09,gap=.18){const t=T();notes.forEach((f,i)=>{tone(f,t+i*gap,1.6,vol);tone(f*2,t+i*gap,.8,vol/4)})}
 function thump(){const c=SND.ctx,t=T();[0,.24].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(80,t+d);o.frequency.exponentialRampToValueAtTime(40,t+d+.15);o.connect(g).connect(SND.m);env(g,t+d,.01,i?.25:.35,.18);o.start(t+d);o.stop(t+d+.25)})}
 function tick(){if(SND.ctx&&sndOn())tone(1800,T(),.03,.05,'square')}
+let VOICE=null,spoke=false;
+function pickVoice(){try{const v=speechSynthesis.getVoices();VOICE=v.find(x=>/^fr/i.test(x.lang)&&/google|thomas|am[eé]lie|audrey|aur[eé]lie|marie|denise|henri/i.test(x.name))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function duck(on){if(SND.ctx)try{SND.m.gain.setTargetAtTime(on?.25:.8,SND.ctx.currentTime,.25)}catch(e){}}
+function say(t){if(!sndOn()||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VOICE)u.voice=VOICE;u.rate=.95;u.pitch=.9;u.onstart=()=>duck(true);u.onend=u.onerror=()=>duck(false);speechSynthesis.speak(u)}catch(e){}}
+function unlockVoice(){if(spoke||!('speechSynthesis' in window))return;spoke=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function narrate(k){const G=S.mode=='local'?L:O.game;if(!G)return;const N=p=>G.names[p];
+ if(k.startsWith('rv_')){const o=G.out;if(!o)return;let t=o.dead.length?'Le village a tranché : '+o.dead.map(N).join(' et ')+(o.dead.length>1?' sont éliminés. ':' est éliminé. '):'Personne n’est éliminé. ';
+  t+=o.village?'Le village l’emporte !':o.wolf?'Les loups-garous l’emportent !':o.tan?'Le Tanneur l’emporte !':'Tout le monde a perdu.';return say(t)}
+ if(k=='final'){const sc=Object.entries(G.scores||{}).sort((a,b)=>b[1]-a[1]);return say('La soirée touche à sa fin. '+(sc[0]?'Bravo à '+sc.filter(x=>x[1]==sc[0][1]).map(x=>x[0]).join(' et ')+', grand vainqueur de la soirée !':''))}
+ const M={night:`Nuit ${G.round}. Le village s’endort. Chacun regarde sa carte, et joue son rôle, en secret.`,
+  dawn:'Le coq chante. Découvrez ce que vous avez appris cette nuit. Et gardez-le pour vous… ou pas.',
+  day:`Le village se réveille. Vous avez ${Math.round(G.dur/60)} minutes pour démasquer les loups. Mentir est permis.`,
+  vote:'Le temps est écoulé. À vos votes !'};
+ if(M[k])say(M[k])}
 const SCN={
  night(){wind(.18);pad([146.8,174.6,220],.035,700);every(800,()=>{if(Math.random()<.55)cricket()});every(9000,()=>{if(Math.random()<.5)owl()});later(600,()=>howl())},
  dawn(){chime([440,554.4,659.3,880]);pad([146.8,185,220],.025,1200);every(1500,()=>{if(Math.random()<.6)bird()})},
@@ -472,14 +548,16 @@ const SCN={
  vote(){pad([73.4,110],.05,400);thump();every(1100,thump)},
  rv_l(){howl(.14);later(900,()=>chime([293.7,349.2,440],.08,.25))},
  rv_v(){chime([293.7,370,440,587.3,740],.09,.14)},
- rv_n(){chime([392,370,349.2],.07,.3)}
+ rv_n(){chime([392,370,349.2],.07,.3)},
+ final(){chime([293.7,370,440,587.3,740,880],.09,.16);pad([146.8,185,220,293.7],.02,1400)}
 };
 function sceneFor(){const G=S.mode=='local'?L:S.mode=='online'?O.game:null;if(!G)return '';
  const m={night:'night',info:'dawn',day:'day',vote:'vote'}[G.phase];if(m)return m+'|'+G.round;
+ if(G.phase=='final')return 'final|'+G.round;
  if(G.phase=='reveal'&&G.out)return (G.out.wolf?'rv_l':G.out.village?'rv_v':'rv_n')+'|'+G.round;return ''}
 function sceneUpdate(){if(!SND.ctx)return;const w=sndOn()?sceneFor():'';if(w==SND.scene)return;
- SND.stop.splice(0).forEach(f=>{try{f()}catch(e){}});SND.scene=w;if(w)try{SCN[w.split('|')[0]]()}catch(e){}}
-let lastTick=0;
+ SND.stop.splice(0).forEach(f=>{try{f()}catch(e){}});SND.scene=w;if(w){const k=w.split('|')[0];try{SCN[k]()}catch(e){}later(k=='night'?4000:k.startsWith('rv_')?1500:300,()=>narrate(k))}else try{speechSynthesis.cancel()}catch(e){}}
+let lastTick=0,lastMin='';
 
 function render(){
  const G=S.mode=='local'?L:S.mode=='online'?O.game:null;
@@ -490,7 +568,8 @@ function render(){
 
 setInterval(()=>{const G=S.mode=='local'?L:S.mode=='online'?O.game:null;if(!G||G.phase!='day')return;
  const left=Math.max(0,G.dayEnd-Date.now()),el=$('#tm'),b=$('#tb');
- if(el)el.textContent=left?fmt(left):'Votez !';if(left>0&&left<10500){const s=Math.ceil(left/1000);if(s!=lastTick){lastTick=s;tick()}}if(b)b.style.width=(left/(G.dur*1000)*100)+'%';
+ if(el)el.textContent=left?fmt(left):'Votez !';if(left>0&&left<10500){const s=Math.ceil(left/1000);if(s!=lastTick){lastTick=s;tick()}}
+ if(G.dur>90&&left>0){const s=Math.ceil(left/1000);if(s==60&&lastMin!==G.round+'|'+G.dayEnd){lastMin=G.round+'|'+G.dayEnd;if(SND.ctx)say('Plus qu’une minute.')}}if(b)b.style.width=(left/(G.dur*1000)*100)+'%';
  if(!left&&S.mode=='online')hostTick()},500);
 
 const hot=window.claude?.hot;
